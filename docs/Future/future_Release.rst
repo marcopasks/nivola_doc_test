@@ -14,9 +14,9 @@
 **Cloud Management Platform**
 *****************************
 
-*Versione 1.19.0 (minor)*
+*Versione 1.18.1x (patch)*
 
-*Data prevista: novembre 2026*
+*Data prevista: dicembre 2026*
 
 |
 

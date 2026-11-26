@@ -1598,6 +1598,26 @@ Service Portal 1.8.0 (2020-04-10)
 **Cloud Management Platform**
 *****************************
 
+CMP Nivola 1.18.13 - patch (2026-11-19)
+---------------------------------------
+
+*Improvement*
+
+- Service tag: only a superadmin user can create a product code tag
+
+
+*Bug fixing*
+
+- logaas: fix role_mapping in creating space
+
+- monitoring_instance: param propagate
+
+- logging_instance: param propagate
+
+- Fix ListAccountTags ignoring pagination params: size=-1 returned only 10 tags
+
+|
+
 CMP Nivola 1.18.12 - patch (2026-10-22)
 ---------------------------------------
 
