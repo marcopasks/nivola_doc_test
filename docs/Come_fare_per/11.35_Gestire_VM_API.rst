@@ -1,0 +1,211 @@
+
+**Gestire le Virtual Machine tramite API**
+******************************************
+
+Le API REST di Nivola consentono di eseguire le principali operazioni di gestione delle Virtual Machine. Attraverso le API è possibile:
+
+- Avviare una Virtual Machine 
+
+- Arrestare una Virtual Machine 
+
+- Riavviare una Virtual Machine 
+
+|
+
+**Prerequisiti**
+
+Per utilizzare le API di gestione delle Virtual Machine è necessario disporre di:
+
+- Utente Nivola abilitato
+
+- Password dell'utente
+
+- CLI-Docker
+
+- Tool `jq` installato sul sistema per elaborare l'output JSON
+
+|
+
+**Estrazione secret per il Token**
+
+Per ottenere il token è necessario usare la propria secret.
+
+*Comando (da eseguire all’interno della home directory del console server)*
+
+.. code-block:: console
+
+    grep secret .beehive3.docker/config/env/nivola.yml | awk '{print $2}'
+
+
+*o in alternativa:*
+
+.. code-block:: console
+
+    grep secret .beehive3.docker/config/env/podto1.yml | awk '{print $2}' 
+
+
+Come risultato si otterrà un token come il seguente:
+
+.. code-block:: console
+
+    eEzZUDrhsZ28dpmHc1imCwCB2B1UnjyVsCIx60sYnzP4ilVLHFeoDEOpvSmDZV7m4X0Go0GlAhTxT0LhMG0eV7oyYQEti0Xq
+
+|
+
+**Ottenimento del Token di Accesso**
+
+Le API richiedono un token Bearer da utilizzare nelle successive richieste.
+
+*Comando:*
+
+.. code-block:: console
+
+    curl -X POST "https://api.nivolapiemonte.it/v1.0/nas/oauth2/token" \
+        -H "Content-Type: application/json" \
+        -H "Accept: application/json" \
+        -d '{
+         "grant_type": "password",
+         "client_id": "5275bc7c-bed6-4436-b401-0179a7ed2f5a",
+         "username": "<username>",
+         "password": "<secret>"
+         }' | jq -r .access_token
+
+
+*Descrizione:*
+
+- l’uid nel client_id è fisso e non va modificato
+
+- <username> da sostituire con la propria utenza in formato XXXX@domnt.csi.it o nome.cognome@fornitori.nivola
+
+- <secret> come password inserire la secret ricavata con il comando precedente
+
+- `jq -r '.access_token'` estrae esclusivamente il token dalla risposta JSON.
+
+
+*Output esempio:*
+
+.. code-block:: console
+
+    b8842c74-fe1a-4a39-9e9a-e6fecbe70307
+
+**Nota**: il Bearer Token ha una validità di **1 ora** dalla sua generazione. Alla scadenza dovrà essere ottenuto 
+nuovamente eseguendo nuovamente il comando sopra riportato.
+
+|
+
+**Recupero dell'ID della VM**
+
+*Elencare tutte le VM associate all'account:*
+
+.. code-block:: console
+
+    beehive bu cpaas vms list -a <id_account> -size -1
+
+*Individuare il valore UUID della VM da gestire. Esempio:*
+
+.. code-block:: console
+
+    40516a83-8aa5-4be8-801d-3bc7fb7472dc
+
+|
+
+**Arresto Virtual Machine**
+
+*Comando:*
+
+.. code-block:: console
+
+    curl -s -k -X PUT "https://api.nivolapiemonte.it/v1.0/nws/computeservices/instance/stopinstances" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -H "Authorization: Bearer <token>" \
+    -d '{
+    "InstanceId.N":["<id_vm>"],
+    }'
+
+*Parametri:*
+
+.. code-block:: console
+
+    - `<token>`: token ottenuto nel passo “Ottenimento del token di Accesso”
+    - `<id_vm>`: UUID della VM
+
+|
+
+**Avvio Virtual Machine**
+
+*Comando:*
+
+.. code-block:: console
+
+    curl -X PUT "https://api.nivolapiemonte.it/v1.0/nws/computeservices/instance/startinstances" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -H "Authorization: Bearer <token>" \
+    -d '{
+    "InstanceId.N":["<id_vm>"],
+    }'
+
+
+*Parametri:*
+
+.. code-block:: console
+
+    - `<token>`: token ottenuto nel passo “Ottenimento del token di Accesso”
+    - `<id_vm>`: UUID della VM.
+
+|
+
+**Riavvio Virtual Machine**
+
+*Comando:*
+
+.. code-block:: console
+
+    curl -X PUT "https://api.nivolapiemonte.it/v1.0/nws/computeservices/instance/rebootinstances" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -H "Authorization: Bearer <access_token>" \
+    -d '{
+    "InstanceId.N":["<id_vm>"]
+    }'
+
+
+*Parametri:*
+
+.. code-block:: console
+
+    - `<token>`: token ottenuto nel passo “Ottenimento del token di Accesso”
+    - `<id_vm>`: UUID della VM.
+
+|
+
+**Attenzione:**
+Le operazioni di arresto, avvio, riavvio sono asincrone. Per verificare se l'operazione è terminata controllare che nel json 
+restituito lo stato dell'istanza (campo " status") ritorni in "ACTIVE" oppure in "ERROR"
+
+*Comando:*
+
+.. code-block:: console
+
+    curl -k -v -S -X GET "https://api.nivolapiemonte.it/v2.0/nws/serviceinsts/<id_vm>"
+
+    -H "Accept: application/json" 
+
+    -H "Authorization: Bearer <access_token> " 
+
+
+*Parametri:*
+
+.. code-block:: console
+
+    - `<token>`: token ottenuto nel passo “Ottenimento del token di Accesso”
+    - `<id_vm>`: UUID della VM.
+
+|
+
+Inoltre, le operazioni di spegnimento e riavvio eseguite tramite API REST non comportano la sospensione automatica del 
+monitoraggio eventualmente associato alla Virtual Machine.
+
+Di conseguenza, durante la fase di arresto o di riavvio potrebbero essere generati allarmi o segnalazioni da parte dei 
+sistemi di monitoraggio, in quanto la VM potrebbe risultare temporaneamente non raggiungibile.

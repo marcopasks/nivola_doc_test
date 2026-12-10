@@ -86,7 +86,9 @@ non c'è bisogno di aprire tasiere virtuali ulteriori.
 
 Utilizzare il comando:
 
-**beehive ssh nodes connect FQDN_VM oppure IP**
+.. code-block:: console
+
+  beehive ssh nodes connect FQDN_VM oppure IP
 
 Esempio FQDN:
 hostname-acronimoAccount.site01.nivolapiemonte.it

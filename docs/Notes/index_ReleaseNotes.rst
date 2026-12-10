@@ -5,6 +5,21 @@
 **Portale**
 ***********
 
+.. _release-4.26.1:
+
+Service Portal 4.26.1 (2026-12-10)
+----------------------------------
+
+*Nuove funzionalità/Improvement*
+
+- introduzione dell'apertura ticket in fase di creazione Database con il mappaggio engine - triplette
+
+*Bug fixing*
+
+- risoluzione bug fix minori
+
+|
+
 .. _release-4.26.0:
 
 Service Portal 4.26.0 (2026-10-22)

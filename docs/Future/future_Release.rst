@@ -5,18 +5,18 @@
 **Portale**
 ***********
 
-*Versione 4.26.x*
+*Versione 4.27.0*
 
-*Data prevista: novembre 2026*
+*Data prevista: gennaio 2027*
 
 |
 
 **Cloud Management Platform**
 *****************************
 
-*Versione 1.18.1x (patch)*
+*Versione 1.19.0 (minor)*
 
-*Data prevista: dicembre 2026*
+*Data prevista: gennaio 2027*
 
 |
 
